@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PRC CPD Provider Program &amp; Unit Issuer · Open MSME</title>
+<meta name="description" content="A free, offline tool for PRC-accredited CPD providers in the Philippines: draft each program's accreditation application, take attendance against the schedule, and issue numbered certificates that carry only the units PRC approved, with the post-activity deadlines worked out.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> CPD Unit Issuer <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; training · Philippines</p>
+    <h1>PRC CPD program pack, attendance and certificates</h1>
+    <p class="lede">For a small CPD provider, the work around a program is paperwork: an application per CPD Council, attendance that has to add up, a numbered certificate for every professional who qualifies, and a completion report within thirty days. This tool does that paperwork on your own machine, and it never puts a unit on a certificate that PRC did not approve.</p>
+    <div class="who">
+      <span class="pill">PRC-accredited CPD providers and training outfits</span>
+      <span class="pill reg">RA 10912 · PRC Res. 1948 s. 2025 · Res. 1553 s. 2022</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Drafts the program application.</strong> It holds the fields of PRC's program application form (Annex C of Resolution No. 1948 s. 2025, form CPDD-02): provider and accreditation number, focal person, nature of the program, venue or link, title, dates, description, learning outcomes, target participants and fee. Around them it keeps the program of activities, the resource persons and the checklist of requirements. It builds one pack per profession you apply to, lists what is still missing, and works out the last day to file: at least thirty working days before the first date, counting the holidays you enter.</p>
+    <p><strong>Sets hours beside units, and stops there.</strong> It shows the contact time in your topics and on your schedule next to the units you propose. It ships no hours-to-units table and never converts one into the other, because the CPD Council sets the units. When PRC's notice arrives, you type in the accreditation number and the units it states.</p>
+    <p><strong>Takes attendance against the schedule.</strong> Each participant gets a time in and a time out for every day. Only minutes inside the scheduled times count. A participant qualifies when the minutes reach the share you have set. A changed time is added as a correction that supersedes the earlier entry; nothing is overwritten.</p>
+    <p><strong>Issues numbered certificates.</strong> A certificate is issued only when every check passes:</p>
+    <ul>
+      <li>PRC approved this profession's application.</li>
+      <li>The provider's accreditation with that council was current through the last day.</li>
+      <li>Every day run was one the approval covered.</li>
+      <li>The program is over.</li>
+      <li>The attendance rule is confirmed and met.</li>
+      <li>The same licence is not registered twice.</li>
+    </ul>
+    <p>Numbers run in one sequence a year, such as <code>ABC-2027-00001</code>, and are never reused. A revoked certificate stays on the register. A reissue gets a new number that names the one it replaces.</p>
+    <p><strong>Prepares the post-activity report.</strong> It works out three dates from the last day: the attendance upload, the certificates and the completion report. It counts the participants by profession, lists who attended but was not issued a certificate and why, and holds the executive summary and proceedings that the CPDAS completion report asks for. Attendance downloads in the CPDAS upload columns, one file per day.</p>
+
+    <h2>Who it's for</h2>
+    <p>PRC-accredited CPD providers and the small training outfits that run seminars, workshops and conventions for nurses, engineers, teachers, accountants and the other regulated professions. It suits outfits with no back office, where the same person runs the program and does the paperwork.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>A nursing seminar on Thursday 17 and Friday 18 December 2026, 08:00 to 12:00 each day, so 480 scheduled minutes. PRC approved 4 units. The provider set the attendance rule at 90% and confirmed it. The holidays entered were 30 November, 24, 25, 30 and 31 December, and 1 January.</p>
+    <pre tabindex="0">Ana    08:00-12:00, 08:00-12:00   240 + 240 = 480 min   480 x 100 = 48,000 &gt;= 480 x 90 = 43,200   4 units  DEMO-2026-00001
+Ben    08:00-12:00, 08:00-11:00   240 + 180 = 420 min   42,000 &lt; 43,200                        refused (87.5%)
+Carla  08:00-12:00, 08:00-11:12   240 + 192 = 432 min   43,200 &gt;= 43,200                       4 units  DEMO-2026-00002
+
+Ben's day-2 time out corrected to 11:15:  435 min          qualifies                       4 units  DEMO-2026-00003
+Ana's name corrected to Anna, reissued:                                                    DEMO-2026-00004 replaces 00001
+
+File the application by     2026-11-04   30 working days before 17 Dec, skipping 30 Nov
+Attendance upload by        2026-12-28   10 calendar days after 18 Dec
+Certificates by             2027-01-15   15 working days after 18 Dec, skipping 24, 25, 30, 31 Dec and 1 Jan
+Completion report by        2027-01-17   30 calendar days after 18 Dec</pre>
+    <p>The comparison is in whole minutes on both sides, so no rounding can lift someone over the line. Carla qualifies at exactly 90%; one minute less and she would not.</p>
+
+    <h2>The rules it implements</h2>
+    <h3>Continuing Professional Development Act of 2016 (Republic Act No. 10912)</h3>
+    <p>CPD is still required to renew a PRC identification card. PRC has extended acceptance of the CPD <em>undertaking</em> for renewal to <strong>31 December 2026</strong> (Resolution No. 2200 s. 2026) and says full implementation begins in January 2027. That route belongs to the professional renewing a card, not to the provider. This tool does not handle it and does not mention it to participants.</p>
+    <h3>Resolution No. 1948 s. 2025: provider and program accreditation</h3>
+    <p>Revised Guidelines on the Processing of Applications for Accreditation of CPD Providers and their CPD Programs, done 6 February 2025, effective 1 March 2025. The tool uses these points from it:</p>
+    <ul>
+      <li>Program applications are filed <strong>at least thirty working days before the date of offering</strong>, through CPDAS (sec. 1(3) and 1(4)).</li>
+      <li>The activity types that may be applied for are conference, convention, forum, seminar, training, workshop and educational tour, face-to-face or online (sec. 3).</li>
+      <li>A council approves, provisionally approves or disapproves an application (sec. 4).</li>
+      <li><strong>Video-on-demand is no longer accepted</strong> for program accreditation (sec. 9).</li>
+      <li>The program application form and its checklist are Annex C.</li>
+      <li>Provider renewal is filed within ninety days before expiry (sec. 1(2)).</li>
+    </ul>
+    <h3>Resolution No. 1553 s. 2022: prescriptive periods</h3>
+    <p>New Prescriptive Periods for CPD Transactions, effective 14 November 2022. The tool takes these periods from it:</p>
+    <ul>
+      <li>Certificates of attendance are issued within <strong>fifteen working days</strong> after the program.</li>
+      <li>The attendance sheet is uploaded within <strong>ten calendar days</strong>.</li>
+      <li>The completion report is submitted within <strong>thirty calendar days</strong>.</li>
+    </ul>
+    <p>The resolution also says that a change of date or venue without the CPD Council's approval causes revocation of the accreditation. That is why the tool refuses a certificate for a day the approval did not cover.</p>
+    <h3>The CPDAS provider manual (March 2024)</h3>
+    <p>The source of three things the tool uses:</p>
+    <ul>
+      <li>The attendance upload columns: First name, Middle name, Last name, Profession Code, License No., Time in, Time out, Unit/s Earned.</li>
+      <li>The profession code reference.</li>
+      <li>The completion report fields: program schedule, actual total number of participants, executive summary, proceedings.</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0">go build -o prc-cpd-provider-program-unit-issuer .
+./prc-cpd-provider-program-unit-issuer
+
+# a different port or data file
+./prc-cpd-provider-program-unit-issuer -addr 127.0.0.1:8137 -data ~/cpd-register.json
+
+# the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. Start under <strong>Provider</strong>, then <strong>Rules &amp; holidays</strong>: set and confirm the attendance rule, and enter the year's holidays. Then create the program.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, written atomically and with owner-only permissions. It holds participants' names and PRC licence numbers, so only the account that runs the tool can read it; copy it to back it up, and keep the copy as safe. File names of downloads carry a date, never a name or licence number. The tool makes <strong>no outbound network call</strong>. It is not connected to PRC or CPDAS; you copy what it prepares into CPDAS yourself.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p><strong>Your own working layouts, not PRC forms.</strong> The application pack, the certificate and the post-activity report are this tool's own layouts. The pack follows the fields of Annex C, but the application is filed in CPDAS. The Instructional Design, Financial Plan and resume are on PRC's own templates, which this tool does not have. No PRC issuance read for this tool prescribes a certificate layout, so check what your CPD Council expects.</p>
+      <p><strong>The attendance rule is yours to set.</strong> No published figure was found for the share of a program a participant must attend. It ships at 100%, unconfirmed, and <strong>blocks every certificate until you confirm it</strong>. The tool never prorates units: a participant either qualifies for the approved units or gets none.</p>
+      <p><strong>Units come only from PRC.</strong> The tool has no hours-to-units table and no list of how many units each profession needs; neither could be confirmed. Holidays are not shipped either.</p>
+      <p><strong>Multi-day programs in CPDAS.</strong> The attendance download is one file per day, and it puts the participant's whole approved units in "Unit/s Earned" on every day's file. How CPDAS expects units on a multi-day upload was not confirmed; check before uploading.</p>
+      <p>This is a planning and record-keeping aid, not legal advice. It does not make any program accredited or any certificate valid. Confirm every period against the current PRC issuances at prc.gov.ph before you rely on it.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

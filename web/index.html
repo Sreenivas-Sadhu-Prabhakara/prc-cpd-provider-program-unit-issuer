@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PRC CPD Provider Program &amp; Unit Issuer · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> CPD Unit Issuer <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero noprint">
+    <p class="eyebrow">Education &amp; training · Philippines</p>
+    <h1>PRC CPD program pack, attendance and certificates</h1>
+    <p class="lede">Draft a CPD program's accreditation application for each profession's CPD Council, record attendance against the schedule, and issue numbered certificates carrying the units PRC approved, never units the tool works out. Then prepare the post-activity report.</p>
+    <div class="who">
+      <span class="pill">Accredited CPD providers and training outfits</span>
+      <span class="pill reg">RA 10912 · PRC Res. 1948 s. 2025 · Res. 1553 s. 2022</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline noprint">
+    <div class="field">
+      <label for="program-pick">Program <span class="hint">everything below is for this program</span></label>
+      <select id="program-pick"></select>
+    </div>
+    <div class="field">
+      <span class="lbl">Today, Manila</span>
+      <div class="today" id="today"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg noprint" aria-label="Sections">
+    <button type="button" data-tab="program" aria-pressed="true">Program</button>
+    <button type="button" data-tab="pack" aria-pressed="false">Application pack</button>
+    <button type="button" data-tab="people" aria-pressed="false">Participants &amp; attendance</button>
+    <button type="button" data-tab="certs" aria-pressed="false">Certificates</button>
+    <button type="button" data-tab="report" aria-pressed="false">Post-activity report</button>
+    <button type="button" data-tab="provider" aria-pressed="false">Provider</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; holidays</button>
+  </nav>
+
+  <p class="flash noprint" id="flash" role="status" aria-live="polite" hidden></p>
+  <div id="stale-banner" class="cycle-warn noprint" hidden></div>
+
+  <!-- ───────── program ───────── -->
+  <section class="card panel" id="panel-program">
+    <h2>The program</h2>
+    <p class="hint">The fields of PRC's program application (Annex C of Res. No. 1948 s. 2025, form CPDD-02), plus the program of activities and one line per profession you are applying to. Each profession's CPD Council receives its own application.</p>
+    <form id="program-form" autocomplete="off">
+      <div class="field">
+        <label for="g-title">Program title</label>
+        <div class="inp"><input type="text" id="g-title" required placeholder="e.g. Updates in wound care for nurses"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="g-nature">Nature of the program <span class="hint">Res. 1948, sec. 3</span></label>
+          <select id="g-nature"></select>
+        </div>
+        <div class="field">
+          <label for="g-mode">Face-to-face or online <span class="hint">video-on-demand is no longer accepted (sec. 9)</span></label>
+          <select id="g-mode"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="g-venue">Venue</label>
+          <div class="inp"><input type="text" id="g-venue" placeholder="Function room name"></div>
+        </div>
+        <div class="field">
+          <label for="g-address">Address</label>
+          <div class="inp"><input type="text" id="g-address" placeholder="Street, city"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="g-link">Online link <span class="hint">for an online program; the platform username and password are not stored here</span></label>
+        <div class="inp"><input type="text" id="g-link"></div>
+      </div>
+      <div class="field">
+        <label for="g-desc">Program description</label>
+        <textarea id="g-desc" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label for="g-outcomes">Learning outcomes <span class="hint">one per line</span></label>
+        <textarea id="g-outcomes" rows="4"></textarea>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="g-target">Number of target participants</label>
+          <div class="inp"><input type="number" id="g-target" min="0" step="1"></div>
+        </div>
+        <div class="field">
+          <label for="g-fee">Registration fee <span class="hint">pesos, e.g. 1,500.00</span></label>
+          <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="g-fee" inputmode="decimal"></div>
+        </div>
+      </div>
+
+      <h3 class="sub">Dates to be offered</h3>
+      <p class="hint">One line per day, from the first start to the last finish. Attendance is counted only inside these times. A day that already has attendance recorded cannot be moved.</p>
+      <div id="g-sessions"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="g-add-session">Add a day</button></div>
+
+      <h3 class="sub">Program of activities</h3>
+      <p class="hint">Each topic with its duration and resource person, the third item on the Annex C checklist.</p>
+      <div id="g-topics"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="g-add-topic">Add a topic</button></div>
+
+      <h3 class="sub">Resource persons</h3>
+      <div id="g-people"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="g-add-person">Add a resource person</button></div>
+
+      <h3 class="sub">Professions applied for, and PRC's decision</h3>
+      <p class="hint">Put the units you propose here. When PRC's notice arrives, set the status to approved and type the accreditation number and the units it states. Certificates carry only the approved units, for the dates the approval covered.</p>
+      <div id="g-accs"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="g-add-acc">Add a profession</button></div>
+
+      <h3 class="sub">Checklist of requirements</h3>
+      <p class="hint">From Annex C, page 2. Type where each document is kept on your machine; an empty line counts as not ready. Items marked <em>PRC template</em> must be made on PRC's own template, which this tool does not have.</p>
+      <div id="g-checklist"></div>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save the program</button>
+        <button class="btn ghost" type="button" id="g-new">Start a new program</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── pack ───────── -->
+  <section class="card panel" id="panel-pack" hidden>
+    <h2>Application pack, one per CPD Council</h2>
+    <p class="hint">A draft to copy into CPDAS (cpdas.prc.gov.ph), where the application is filed and the fee paid. This is <strong>this tool's own working layout</strong> of the Annex C fields, not PRC's form; check it against the current form in CPDAS.</p>
+    <div class="btnrow"><button class="btn ghost" type="button" id="pack-print">Print the pack</button></div>
+    <div id="pack-body"></div>
+  </section>
+
+  <!-- ───────── participants and attendance ───────── -->
+  <section class="card panel" id="panel-people" hidden>
+    <h2>Participants and attendance</h2>
+    <h3 class="sub">Register a participant</h3>
+    <form id="person-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="p-first">First name</label><div class="inp"><input type="text" id="p-first" required></div></div>
+        <div class="field"><label for="p-middle">Middle name</label><div class="inp"><input type="text" id="p-middle"></div></div>
+        <div class="field"><label for="p-last">Last name</label><div class="inp"><input type="text" id="p-last" required></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="p-prof">Profession <span class="hint">only professions this program applied for</span></label><select id="p-prof"></select></div>
+        <div class="field"><label for="p-lic">PRC licence number <span class="hint">digits only, as on the card</span></label><div class="inp"><input type="text" id="p-lic" inputmode="numeric" required></div></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="p-save">Register</button>
+        <button class="btn ghost" type="button" id="p-cancel" hidden>Cancel the correction</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Attendance sheet</h3>
+    <div class="row2">
+      <div class="field"><label for="a-session">Day</label><select id="a-session"></select></div>
+      <div class="field"><span class="lbl">Download for CPDAS</span><div class="btnrow tight"><a class="btn ghost" id="a-csv" href="#">Attendance in the CPDAS columns (CSV)</a></div></div>
+    </div>
+    <p class="hint">Times typed here are what you assert happened; each save is kept with the moment it was recorded. Changing a time adds a correction that supersedes the earlier entry; nothing is overwritten.</p>
+    <div id="a-rows"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="a-save">Save this day's attendance</button></div>
+    <p class="note" id="a-history"></p>
+
+    <h3 class="sub">Who qualifies</h3>
+    <div id="people-list"></div>
+  </section>
+
+  <!-- ───────── certificates ───────── -->
+  <section class="card panel" id="panel-certs" hidden>
+    <h2>Certificates</h2>
+    <p class="hint">A certificate is issued only when every check passes: PRC approved the profession, the provider's accreditation was current, the days match the approval, the program is over, the attendance rule is confirmed and met. Numbers run in one sequence per year and are never reused. A revoked certificate stays on this register.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="c-issue">Issue to everyone who qualifies</button>
+      <button class="btn ghost" type="button" id="c-print">Print live certificates</button>
+      <a class="btn ghost" id="c-csv" href="#">Download the certificate register</a>
+    </div>
+    <div id="certs-body"></div>
+    <p class="note">The certificate layout is <strong>this tool's own</strong>. PRC's issuances read for this tool do not prescribe one; check what your CPD Council expects on a certificate of attendance before you print.</p>
+  </section>
+
+  <!-- ───────── report ───────── -->
+  <section class="card panel" id="panel-report" hidden>
+    <h2>Post-activity report</h2>
+    <div id="report-deadlines"></div>
+    <div id="report-body"></div>
+    <h3 class="sub">Completion report text</h3>
+    <p class="hint">The CPDAS completion report asks for the program schedule, the actual total number of participants, an executive summary and the proceedings: relevant information, issues and concerns, records of discussion during the open forum, among others (CPDAS provider manual, March 2024).</p>
+    <div class="field"><label for="r-summary">Executive summary</label><textarea id="r-summary" rows="4"></textarea></div>
+    <div class="field"><label for="r-proc">Proceedings</label><textarea id="r-proc" rows="6"></textarea></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="r-save">Save the report text</button>
+      <button class="btn ghost" type="button" id="r-print">Print the report</button>
+    </div>
+  </section>
+
+  <!-- ───────── provider ───────── -->
+  <section class="card panel" id="panel-provider" hidden>
+    <h2>Provider</h2>
+    <form id="prov-form" autocomplete="off">
+      <div class="field"><label for="v-name">Name of provider</label><div class="inp"><input type="text" id="v-name"></div></div>
+      <div class="row2">
+        <div class="field"><label for="v-focal">CPD focal person</label><div class="inp"><input type="text" id="v-focal"></div></div>
+        <div class="field"><label for="v-contact">Contact number</label><div class="inp"><input type="text" id="v-contact"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="v-email">E-mail address</label><div class="inp"><input type="text" id="v-email"></div></div>
+        <div class="field"><label for="v-address">Office address</label><div class="inp"><input type="text" id="v-address"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="v-prefix">Certificate prefix <span class="hint">e.g. ABC gives ABC-2027-00001</span></label><div class="inp"><input type="text" id="v-prefix" maxlength="16"></div></div>
+        <div class="field"><label for="v-sign">Signatory</label><div class="inp"><input type="text" id="v-sign"></div></div>
+        <div class="field"><label for="v-signtitle">Signatory's title</label><div class="inp"><input type="text" id="v-signtitle"></div></div>
+      </div>
+      <h3 class="sub">Provider accreditations, one per CPD Council</h3>
+      <p class="hint">A provider applies to each profession's CPD Council (Annex A of Res. 1948). A certificate is refused where the accreditation for that profession was not current through the program's last day. Renewal is filed within 90 days before expiry (Res. 1948, sec. 1(2)).</p>
+      <div id="v-accs"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="v-add-acc">Add an accreditation</button>
+        <button class="btn primary" type="submit">Save the provider</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── rules ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>Rules and holidays</h2>
+    <p class="hint">Every figure the tool works with, where it came from, and your own confirmation that it is still current. Changing a figure clears its confirmation. The attendance rule has no published source this tool could find, so <strong>no certificate is issued until you set it and confirm it</strong>.</p>
+    <div id="rules-body"></div>
+    <h3 class="sub">Holidays</h3>
+    <p class="hint">Working days skip weekends and the dates you list here. None ship with the tool: the Philippine regular and special non-working days are proclaimed each year. Without them, the filing deadline counts weekends only and can come out later than the real one.</p>
+    <div class="field"><label for="h-list">Holiday dates <span class="hint">one per line, YYYY-MM-DD</span></label><textarea id="h-list" rows="6" placeholder="2027-04-09"></textarea></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="rules-save">Save rules and holidays</button></div>
+    <h3 class="sub">Profession codes</h3>
+    <p class="hint" id="prof-source"></p>
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">Plain text to copy into your browser; this tool makes no outbound request. <strong>Verifiable Skill Certificate Issuer</strong> signs certificates so anyone can check them offline. <strong>Audit-Grade Attendance</strong> takes QR and selfie attendance. <strong>PRC Board-Exam Mock</strong> is for exam preparation, not CPD.</p>
+    <pre tabindex="0">https://sreenivas-sadhu-prabhakara.github.io/verifiable-cert-issuer/
+https://sreenivas-sadhu-prabhakara.github.io/audit-grade-attendance-qr-selfie/
+https://sreenivas-sadhu-prabhakara.github.io/prc-board-exam-mock-pass-probability/</pre>
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">One JSON file, readable only by the account that runs this tool. It holds participants' names and PRC licence numbers: back it up by copying the file, and keep the copy as safe as the original.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+  </section>
+
+  <div id="print-area"></div>
+
+</main>
+
+<footer class="foot noprint">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine. Not connected to PRC or CPDAS.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
