@@ -126,8 +126,9 @@ func (r *Register) BuildReport(g *Program, today string) Report {
 var AttendanceHeader = []string{"First name", "Middle name", "Last name", "Profession Code", "License No.", "Time in", "Time out", "Unit/s Earned"}
 
 // WriteAttendanceCSV writes one session's attendance in the CPDAS column order.
-// Absent participants are left out. Unit/s Earned is the approved units for a
-// participant who qualifies on the whole program and 0 otherwise.
+// Absent participants are left out. Unit/s Earned is the units on the
+// participant's live certificate, or the approved units if one could be issued
+// now, and 0 otherwise.
 func (r *Register) WriteAttendanceCSV(w io.Writer, g *Program, sessionID string, today string) error {
 	i := slices.IndexFunc(g.Sessions, func(s Session) bool { return s.ID == sessionID })
 	if i < 0 {
@@ -146,8 +147,16 @@ func (r *Register) WriteAttendanceCSV(w io.Writer, g *Program, sessionID string,
 		if !ok || e.Absent {
 			continue
 		}
+		// Units only where a certificate is live or could be issued now: meeting
+		// the attendance share alone is not enough while any other check fails.
 		units := "0"
-		if v := r.Evaluate(p.ID, today); v.MetAttendance && v.Units > 0 {
+		if v := r.Evaluate(p.ID, today); v.LiveCertificate != "" {
+			for _, c := range r.Certificates {
+				if c.Number == v.LiveCertificate {
+					units = c.Units.Units()
+				}
+			}
+		} else if v.CanIssue {
 			units = v.Units.Units()
 		}
 		if err := out.Write([]string{p.First, p.Middle, p.Last, p.Profession, p.Licence, e.In.TwelveHour(), e.Out.TwelveHour(), units}); err != nil {

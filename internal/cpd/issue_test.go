@@ -318,6 +318,21 @@ func TestAttendanceCSVUsesTheCPDASColumns(t *testing.T) {
 	if b.String() != want {
 		t.Errorf("CSV =\n%s\nwant\n%s", b.String(), want)
 	}
+	// With the rule unconfirmed nobody can be issued, so nobody is shown as having earned units.
+	_ = r.SetRules([]Rule{{Key: RuleAttendShare, Value: 90}}, nil)
+	b.Reset()
+	_ = r.WriteAttendanceCSV(&b, g, g.Sessions[0].ID, Today())
+	if strings.Contains(b.String(), ",4\n") {
+		t.Errorf("units shown as earned while issuing is blocked:\n%s", b.String())
+	}
+}
+
+func TestApprovalNeedsTheDatesFirst(t *testing.T) {
+	r := New()
+	_, err := r.SaveProgram(Program{Title: "x", Accreditations: []ProgramAccreditation{{Profession: "NRS", Status: StatusApproved, Number: "N", ApprovedUnits: 300, ApprovedOn: "2027-01-05"}}})
+	if err == nil || !strings.Contains(err.Error(), "enter the dates PRC approved") {
+		t.Fatalf("approval with no dates saved: %v", err)
+	}
 }
 
 func TestPackListsWhatIsMissing(t *testing.T) {

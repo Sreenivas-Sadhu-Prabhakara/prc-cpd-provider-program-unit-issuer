@@ -398,6 +398,9 @@ func (r *Register) validateProgram(g *Program) error {
 			if _, err := ParseDate(a.ApprovedOn); err != nil {
 				return fmt.Errorf("%s, approval date: %w", a.Profession, err)
 			}
+			if len(g.Sessions) == 0 {
+				return fmt.Errorf("%s: enter the dates PRC approved before recording the approval, so the approval covers those dates and no others", a.Profession)
+			}
 			for _, d := range a.ApprovedDates {
 				if _, err := ParseDate(d); err != nil {
 					return fmt.Errorf("%s, approved dates: %w", a.Profession, err)
