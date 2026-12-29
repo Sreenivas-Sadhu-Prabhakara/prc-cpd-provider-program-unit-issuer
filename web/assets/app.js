@@ -417,7 +417,7 @@
       var r = { participantId: line.dataset.pid, in: g("in").value, out: g("out").value, absent: g("absent").checked };
       if (r.absent || r.in || r.out) rows.push(r); // a row left blank records nothing, rather than a guess
     });
-    api("POST", "api/attendance", { programId: curId, sessionId: sid, rows: rows }).then(function (res) {
+    saveConfirming("POST", "api/attendance", { programId: curId, sessionId: sid, rows: rows, confirmStale: false }).then(function (res) {
       flash(res.appended + " entr" + (res.appended === 1 ? "y" : "ies") + " added. Rows left blank recorded nothing.", "ok"); return load();
     }).catch(fail);
   });

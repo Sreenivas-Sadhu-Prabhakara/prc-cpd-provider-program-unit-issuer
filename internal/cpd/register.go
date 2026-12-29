@@ -277,6 +277,21 @@ func (r *Register) StaleCertificates() []StaleCert {
 			} else {
 				why = append(why, "the program no longer has an accreditation for "+c.Profession)
 			}
+			// A late attendance correction changes what the certificate was issued on.
+			if att, sched := r.minutes(g, c.ParticipantID); att != c.AttendedMinutes {
+				s := fmt.Sprintf("issued on %d attended minutes, the attendance register now says %d of %d", c.AttendedMinutes, att, sched)
+				if att*100 < sched*c.RequiredPercent {
+					s += fmt.Sprintf(" (%s), below the %d%% it was issued under", percent(att, sched), c.RequiredPercent)
+				}
+				why = append(why, s)
+			}
+			dates := []string{}
+			for _, s := range g.Sessions {
+				dates = append(dates, s.Date)
+			}
+			if !slices.Equal(dates, c.Dates) {
+				why = append(why, fmt.Sprintf("printed dates %s, the program now runs on %s", strings.Join(c.Dates, ", "), strings.Join(dates, ", ")))
+			}
 		}
 		if p, ok := r.Participant(c.ParticipantID); ok {
 			if p.FullName() != c.Name {

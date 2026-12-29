@@ -17,7 +17,7 @@ It runs on your own machine, serves its interface from the binary, keeps everyth
 - **Certificates.** Issued only when every check passes:
   - PRC approved this profession.
   - The provider's accreditation with that council was current through the last day.
-  - Every day run was covered by the approval.
+  - Every day run was covered by the approval, and no approved day was dropped.
   - The program is over.
   - The attendance rule is confirmed and met.
   - The licence is not registered twice.
@@ -39,8 +39,8 @@ PRC-accredited CPD providers and small training outfits that run seminars, works
 | Risk | What the tool does | Test |
 | --- | --- | --- |
 | Units on a certificate that PRC never approved: worked out from hours, taken from your proposal, or meant for another profession | Certificates take the approved units of that profession's accreditation, and only when it is approved with a number. Units are copied into the certificate at issue. A later edit is named against the certificates it affects and needs confirming | `TestUnitsComeOnlyFromThePRCApproval`, `TestIssueFlowThroughTheAPI` |
-| A certificate for too little attendance | Minutes counted only inside the session window. Exact integer comparison. Issuing is blocked until you confirm the rule, and changing the figure clears the confirmation | `TestAttendanceThresholdIsExactAndCountsOnlyTheSession` |
-| A certificate for an activity outside its accreditation | Refuses when the provider's accreditation expired before the last day, a day is not among the approved dates, or the program has not ended | `TestScopeOfAccreditationIsEnforced` |
+| A certificate for too little attendance | Minutes counted only inside the session window. Exact integer comparison. Issuing is blocked until you confirm the rule, and changing the figure clears the confirmation. A time corrected after issue names the certificate it affects, and whether it is now below the rule, before it is saved; the certificate stays flagged until you revoke or reissue it | `TestAttendanceThresholdIsExactAndCountsOnlyTheSession`, `TestLateAttendanceCorrectionFlagsTheCertificate` |
+| A certificate for an activity outside its accreditation | Refuses when the provider's accreditation expired before the last day, a day is not among the approved dates, an approved day was dropped from the schedule, or the program has not ended | `TestScopeOfAccreditationIsEnforced`, `TestDroppedApprovedDayBlocksIssue` |
 | One professional typed two ways (`0123456` and `123456`) | Profession plus licence with leading zeros removed is one person, and a second registration is refused. Same-name, different-licence pairs are flagged | `TestSameLicenceTypedTwoWaysIsOnePerson` |
 | A certificate or attendance register that can be rewritten | Append-only. Revoke and reissue keep the original. A day with attendance cannot be moved. A late correction gives the same result as one in order | `TestCertificateRegisterIsAppendOnly`, `TestCorrectionOrderDoesNotChangeTheResult` |
 | A deadline that looks later than it is | Working days skip the holidays you enter. A loud warning when none are entered. Every period shows its source and whether you confirmed it | `TestWorkingDaysBackFromTheFirstDate`, `TestPostActivityDeadlines`, `TestPackWarnsWhenNoHolidaysAreEntered` |
@@ -83,7 +83,7 @@ Go 1.25 or later, standard library only. Start under **Provider**. Then go to **
 
 ## Data and privacy
 
-One JSON file (`-data`, default `./prc-cpd-provider-program-unit-issuer-data.json`), written atomically with `0600` permissions. Only the operating-system account that runs the tool can read it, plus anyone with administrator rights on that machine and anyone holding a copy. It holds participants' names and PRC licence numbers. Download file names carry a date only, never a name or a licence number. An empty, cut-off or unreadable data file is refused at start-up, never opened as a new register. There is no outbound network call, no account, no telemetry, and no connection to PRC or CPDAS.
+One JSON file (`-data`, default `./prc-cpd-provider-program-unit-issuer-data.json`), written atomically with `0600` permissions. Only the operating-system account that runs the tool can read it, plus anyone with administrator rights on that machine and anyone holding a copy. It holds participants' names and PRC licence numbers. Download file names carry a date only, never a name or a licence number. An empty, cut-off or unreadable data file is refused at start-up, never opened as a new register. There is no outbound network call, no account, no telemetry, and no connection to PRC or CPDAS. There is no login either: the tool answers only on `localhost` or an IP address, and takes changes only as JSON, so a page on another website cannot reach it or change the register through your browser.
 
 ## Scope and accuracy: what it does not do
 

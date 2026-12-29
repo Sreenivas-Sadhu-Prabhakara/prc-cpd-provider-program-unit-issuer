@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"mime"
+	"net"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/sreenivas-sadhu-prabhakara/prc-cpd-provider-program-unit-issuer/internal/cpd"
 )
@@ -48,6 +51,23 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
+	// No login, so: answer only a loopback name or an IP address (a rebinding DNS
+	// name cannot reach the register), and take writes only as JSON, which a page
+	// on another site cannot send without a CORS preflight this server never grants.
+	host := r.Host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	if host != "localhost" && net.ParseIP(strings.Trim(host, "[]")) == nil {
+		http.Error(w, "this tool answers only on 127.0.0.1, localhost or an IP address", http.StatusMisdirectedRequest)
+		return
+	}
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt != "application/json" {
+			writeError(w, http.StatusUnsupportedMediaType, errors.New("send the request as application/json"))
+			return
+		}
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
@@ -281,9 +301,10 @@ func (s *Server) handleParticipant(w http.ResponseWriter, r *http.Request) {
 }
 
 type attendanceRequest struct {
-	ProgramID string                `json:"programId"`
-	SessionID string                `json:"sessionId"`
-	Rows      []cpd.AttendanceInput `json:"rows"`
+	ProgramID    string                `json:"programId"`
+	SessionID    string                `json:"sessionId"`
+	Rows         []cpd.AttendanceInput `json:"rows"`
+	ConfirmStale bool                  `json:"confirmStale"`
 }
 
 func (s *Server) handleAttendance(w http.ResponseWriter, r *http.Request) {
@@ -292,7 +313,7 @@ func (s *Server) handleAttendance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	added := 0
-	s.write(w, r, false, func(reg *cpd.Register) error {
+	s.write(w, r, in.ConfirmStale, func(reg *cpd.Register) error {
 		var err error
 		added, err = reg.RecordAttendance(in.ProgramID, in.SessionID, in.Rows)
 		return err

@@ -45,13 +45,7 @@ func (r *Register) Evaluate(pid string, today string) Verdict {
 		no("the attendance rule (%d%% of the scheduled minutes) has not been confirmed under Rules & holidays; no certificate is issued on an unconfirmed rule", share.Value)
 	}
 
-	effective := r.EffectiveAttendance(g.ID)
-	for _, s := range g.Sessions {
-		v.ScheduledMinutes += s.Minutes()
-		if e, ok := effective[[2]string{p.ID, s.ID}]; ok && !e.Absent {
-			v.AttendedMinutes += Overlap(e.In, e.Out, s.Start, s.End)
-		}
-	}
+	v.AttendedMinutes, v.ScheduledMinutes = r.minutes(g, p.ID)
 	if len(g.Sessions) == 0 {
 		no("the program has no sessions")
 	} else {
@@ -79,6 +73,12 @@ func (r *Register) Evaluate(pid string, today string) Verdict {
 				no("the session on %s is not among the dates the %s approval covered (%s); a change of date needs the CPD Council's approval (Res. No. 1553 s. 2022)", s.Date, p.Profession, strings.Join(a.ApprovedDates, ", "))
 			}
 		}
+		// A day dropped from the schedule is a change of date too: the units were approved for the whole program.
+		for _, d := range a.ApprovedDates {
+			if !slices.ContainsFunc(g.Sessions, func(s Session) bool { return s.Date == d }) {
+				no("the %s approval covered %s, which is no longer in the schedule; the approved units are for the program as approved, and a change of date needs the CPD Council's approval (Res. No. 1553 s. 2022)", p.Profession, d)
+			}
+		}
 	}
 
 	if pa, ok := r.providerAccreditation(p.Profession); !ok {
@@ -102,6 +102,19 @@ func (r *Register) Evaluate(pid string, today string) Verdict {
 	}
 	v.CanIssue = len(v.Reasons) == 0
 	return v
+}
+
+// minutes is what one participant attended inside the sessions, and the total
+// scheduled, from the effective attendance.
+func (r *Register) minutes(g *Program, pid string) (attended, scheduled int) {
+	effective := r.EffectiveAttendance(g.ID)
+	for _, s := range g.Sessions {
+		scheduled += s.Minutes()
+		if e, ok := effective[[2]string{pid, s.ID}]; ok && !e.Absent {
+			attended += Overlap(e.In, e.Out, s.Start, s.End)
+		}
+	}
+	return attended, scheduled
 }
 
 func percent(a, b int) string {

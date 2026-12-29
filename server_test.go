@@ -35,7 +35,12 @@ func call(t *testing.T, srv *Server, method, target, body string) *httptest.Resp
 		reader = strings.NewReader(body)
 	}
 	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, httptest.NewRequest(method, target, reader))
+	req := httptest.NewRequest(method, target, reader)
+	req.Host = "127.0.0.1:20712"
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	srv.ServeHTTP(rec, req)
 	return rec
 }
 
@@ -156,4 +161,66 @@ func sprintf(f string, a ...any) string {
 		s = strings.Replace(s, "%s", x.(string), 1)
 	}
 	return s
+}
+
+// Review, MSME-712: a page on another site can POST text/plain to the loopback
+// port without a preflight, and a rebinding DNS name can reach it too. Both
+// are refused and change nothing.
+func TestCrossSiteWritesAreRefused(t *testing.T) {
+	srv, store := newTestServer(t)
+	plain := httptest.NewRequest("PUT", "/api/provider", strings.NewReader(provider))
+	plain.Host = "127.0.0.1:20712"
+	plain.Header.Set("Content-Type", "text/plain")
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, plain)
+	if rec.Code != 415 {
+		t.Fatalf("text/plain write: %d", rec.Code)
+	}
+	rebound := httptest.NewRequest("GET", "/api/state", nil)
+	rebound.Host = "attacker.example:20712"
+	rec = httptest.NewRecorder()
+	srv.ServeHTTP(rec, rebound)
+	if rec.Code != 421 {
+		t.Fatalf("rebinding host read: %d", rec.Code)
+	}
+	for _, h := range []string{"localhost:8080", "[::1]:8080", "192.168.1.20:8080"} {
+		ok := httptest.NewRequest("GET", "/api/state", nil)
+		ok.Host = h
+		rec = httptest.NewRecorder()
+		srv.ServeHTTP(rec, ok)
+		if rec.Code != 200 {
+			t.Errorf("host %s refused: %d", h, rec.Code)
+		}
+	}
+	store.Read(func(r *cpd.Register) {
+		if r.Provider.Name != "" {
+			t.Errorf("a refused write changed the provider: %q", r.Provider.Name)
+		}
+	})
+}
+
+// Review, MSME-712: an attendance correction that changes an issued
+// certificate's basis comes back 409 naming it, and saves once confirmed.
+func TestAttendanceCorrectionAfterIssueNeedsConfirming(t *testing.T) {
+	srv, _ := newTestServer(t)
+	must(t, call(t, srv, "PUT", "/api/provider", provider), 200)
+	must(t, call(t, srv, "PUT", "/api/rules", `{"rules":[{"key":"attendance-share","value":100,"confirmed":true}],"holidays":[]}`), 200)
+	g := must(t, call(t, srv, "PUT", "/api/program", sprintf(program, "", "", "3", "false")), 200)
+	gid := g["id"].(string)
+	sid := g["sessions"].([]any)[0].(map[string]any)["id"].(string)
+	pid := must(t, call(t, srv, "POST", "/api/participant", `{"participant":{"programId":"`+gid+`","first":"Ana","middle":"","last":"Reyes","profession":"NRS","licence":"0123456"},"confirmStale":false}`), 200)["id"].(string)
+	row := func(out, confirm string) string {
+		return `{"programId":"` + gid + `","sessionId":"` + sid + `","rows":[{"participantId":"` + pid + `","in":"08:00","out":"` + out + `","absent":false}],"confirmStale":` + confirm + `}`
+	}
+	must(t, call(t, srv, "POST", "/api/attendance", row("12:00", "false")), 200)
+	must(t, call(t, srv, "POST", "/api/issue", `{"participantIds":["`+pid+`"]}`), 200)
+	conflict := must(t, call(t, srv, "POST", "/api/attendance", row("10:00", "false")), 409)
+	if len(conflict["affected"].([]any)) != 1 {
+		t.Fatalf("409 body = %v", conflict)
+	}
+	must(t, call(t, srv, "POST", "/api/attendance", row("10:00", "true")), 200)
+	st := must(t, call(t, srv, "GET", "/api/state", ""), 200)
+	if len(st["stale"].([]any)) != 1 {
+		t.Fatalf("stale after a confirmed correction = %v", st["stale"])
+	}
 }

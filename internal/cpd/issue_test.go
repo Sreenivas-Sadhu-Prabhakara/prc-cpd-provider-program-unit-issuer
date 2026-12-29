@@ -366,3 +366,63 @@ func TestVideoOnDemandIsNotAMode(t *testing.T) {
 		t.Error("a video-on-demand program was accepted")
 	}
 }
+
+// Review, MSME-712: a time out corrected after the certificate was issued must
+// flag that certificate, and say when the participant is now below the rule.
+func TestLateAttendanceCorrectionFlagsTheCertificate(t *testing.T) {
+	r, g := fixture(t)
+	p := addPerson(t, r, g, "Ana", "Reyes", "NRS", "0123456")
+	attend(t, r, g, p, "08:00", "12:00", "08:00", "12:00") // 480 of 480
+	if made, _ := r.Issue([]string{p.ID}); len(made) != 1 {
+		t.Fatal("not issued")
+	}
+	if st := r.StaleCertificates(); len(st) != 0 {
+		t.Fatalf("fresh certificate already stale: %v", st)
+	}
+	// The sign-out sheet shows she left day 2 at 09:00: 240 + 60 = 300 of 480 (62.5%), under 90%.
+	if _, err := r.RecordAttendance(g.ID, g.Sessions[1].ID, []AttendanceInput{{ParticipantID: p.ID, In: "08:00", Out: "09:00"}}); err != nil {
+		t.Fatal(err)
+	}
+	st := r.StaleCertificates()
+	if len(st) != 1 || !strings.Contains(strings.Join(st[0].Why, ";"), "issued on 480 attended minutes, the attendance register now says 300 of 480 (62.5%), below the 90%") {
+		t.Fatalf("late correction left the certificate unflagged: %v", st)
+	}
+
+	// A day added to the schedule after issue makes the printed dates differ.
+	r2, g2 := fixture(t)
+	q := addPerson(t, r2, g2, "Ben", "Cruz", "NRS", "222")
+	attend(t, r2, g2, q, "08:00", "12:00", "08:00", "12:00")
+	r2.Issue([]string{q.ID})
+	g2.Sessions = append(g2.Sessions, Session{Date: "2027-03-20", Start: 480, End: 720})
+	if _, err := r2.SaveProgram(*g2); err != nil {
+		t.Fatal(err)
+	}
+	if st := r2.StaleCertificates(); len(st) != 1 || !strings.Contains(strings.Join(st[0].Why, ";"), "printed dates 2027-03-18, 2027-03-19, the program now runs on 2027-03-18, 2027-03-19, 2027-03-20") {
+		t.Fatalf("an added day left the certificate unflagged: %v", st)
+	}
+}
+
+// Review, MSME-712: a day the approval covered and the schedule no longer has is
+// a change of date. Approved for two days, run for one, it must not issue the
+// full units.
+func TestDroppedApprovedDayBlocksIssue(t *testing.T) {
+	r, g := fixture(t)
+	g.Sessions = g.Sessions[:1] // 19 March cancelled, no CPD Council approval recorded
+	if _, err := r.SaveProgram(*g); err != nil {
+		t.Fatal(err)
+	}
+	p := addPerson(t, r, g, "Ana", "Reyes", "NRS", "0123456")
+	attend(t, r, g, p, "08:00", "12:00", "", "")
+	made, refused := r.Issue([]string{p.ID})
+	if len(made) != 0 || len(refused) != 1 || !strings.Contains(strings.Join(refused[0].Reasons, ";"), "covered 2027-03-19, which is no longer in the schedule") {
+		t.Fatalf("made %v refused %v", made, refused)
+	}
+	// Once the user records that PRC approved the new dates, it issues.
+	g.Accreditations[0].ApprovedDates = nil
+	if _, err := r.SaveProgram(*g); err != nil {
+		t.Fatal(err)
+	}
+	if made, refused := r.Issue([]string{p.ID}); len(made) != 1 {
+		t.Fatalf("after recording the approved change: refused %v", refused)
+	}
+}

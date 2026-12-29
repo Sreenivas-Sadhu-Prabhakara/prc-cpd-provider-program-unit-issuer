@@ -45,3 +45,16 @@ func TestFailedWriteChangesNothing(t *testing.T) {
 		t.Fatalf("a failed save left %q in memory (err %v)", name(), err)
 	}
 }
+
+// Review, MSME-712: a file that parses but holds no register is damage.
+func TestFileWithNoRegisterIsRefused(t *testing.T) {
+	for _, body := range []string{"null", "{}", "[]"} {
+		path := filepath.Join(t.TempDir(), "register.json")
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := OpenStore(path); err == nil {
+			t.Errorf("%s opened as a new register", body)
+		}
+	}
+}
